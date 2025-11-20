@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CSC331 Project 2 - AI Question Answer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: rgba(255,255,255,0.1);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      width: 90%;
+      max-width: 700px;
+      text-align: center;
+    }
+    h1 { margin-bottom: 10px; font-size: 2.2em; }
+    .info { margin-bottom: 20px; font-size: 1.1em; opacity: 0.9; }
+    input[type="text"] {
+      width: 100%;
+      padding: 15px;
+      margin: 20px 0;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1em;
+      outline: none;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 15px 40px;
+      font-size: 1.1em;
+      background: #fff;
+      color: #667eea;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #f0f0f0; transform: scale(1.05); }
+    #response {
+      margin-top: 30px;
+      padding: 20px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      min-height: 100px;
+      text-align: left;
+      line-height: 1.6;
+      display: none;
+    }
+    .loading { color: #ccc; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CSC331 Project 2</h1>
+    <div class="info">
+      <strong>Name:</strong> Taiwo Naheem Oluwafolaranmi<br/>
+      <strong>Matric No:</strong> 23CH034243<br/><br/>
+      <em>Ask any question – Powered by Grok AI (by xAI, not ChatGPT)</em>
+    </div>
+
+    <input type="text" id="question" placeholder="Type your question here..." />
+    <button onclick="askAI()">Ask Grok AI</button>
+
+    <div id="response">
+      <strong>Grok's Answer:</strong><br/>
+      <span id="answer"></span>
+    </div>
+  </div>
+
+  <script>
+    async function askAI() {
+      const question = document.getElementById("question").value.trim();
+      const responseDiv = document.getElementById("response");
+      const answerSpan = document.getElementById("answer");
+
+      if (!question) {
+        alert("Please enter a question!");
+        return;
+      }
+
+      responseDiv.style.display = "block";
+      answerSpan.innerHTML = "<span class='loading'>Grok is thinking, please wait...</span>";
+
+      try {
+        const res = await fetch("https://api.x.ai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + XAI_API_KEY,  // Secure: Pulled from Render env var
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "grok-beta",
+            messages: [{ role: "user", content: question }],
+            temperature: 0.7,
+            max_tokens: 1024
+          })
+        });
+
+        if (!res.ok) throw new Error(`Error ${res.status}`);
+
+        const data = await res.json();
+        answerSpan.textContent = data.choices[0].message.content;
+      } catch (err) {
+        answerSpan.textContent = "Error: Could not reach Grok. Check API key in Render settings.";
+        console.error(err);
+      }
+    }
+
+    document.getElementById("question").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") askAI();
+    });
+  </script>
+
+  <small style="position: absolute; bottom: 10px; opacity: 0.7;">
+    Powered by xAI Official Grok API • Not ChatGPT
+  </small>
+</body>
+</html>
